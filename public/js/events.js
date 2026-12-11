@@ -353,10 +353,32 @@ function triggerFacebookAttack() {
     alertBtn.onclick = startFacebookVideo;
 }
 
+/**
+ * Anime la barre de riposte pendant `durationMs`, puis appelle onDone.
+ * L'identifiant d'intervalle est transmis via setIntervalId pour que
+ * les fonctions close* puissent l'arrêter si le joueur ferme avant la fin.
+ * @param {HTMLElement} progressBar
+ * @param {(id: number|null) => void} setIntervalId
+ * @param {() => void} onDone
+ * @param {number} [durationMs]
+ */
+function runAttackRiposte(progressBar, setIntervalId, onDone, durationMs = 5000) {
+    const start = Date.now();
+    const id = setInterval(() => {
+        const ratio = Math.min(1, (Date.now() - start) / durationMs);
+        if (progressBar) progressBar.style.width = `${Math.round(ratio * 100)}%`;
+        if (ratio >= 1) {
+            clearInterval(id);
+            setIntervalId(null);
+            onDone();
+        }
+    }, 100);
+    setIntervalId(id);
+}
+
 function startFacebookVideo() {
     const alertScreen = document.getElementById('facebook-alert-screen');
     const videoScreen = document.getElementById('facebook-video-screen');
-    const video = document.getElementById('facebook-attack-video');
     const progressBar = document.getElementById('facebook-attack-progress-bar');
     const closeBtn = document.getElementById('facebook-attack-close-btn');
     const warningText = document.querySelector('#facebook-video-screen .attack-warning');
@@ -370,12 +392,6 @@ function startFacebookVideo() {
     closeBtn.classList.add('hidden');
     warningText.textContent = 'RIPOSTE EN COURS...';
     
-    // Jouer la vidéo (maintenant c'est après un clic utilisateur, donc l'audio marche)
-    video.currentTime = 0;
-    video.muted = false;
-    video.volume = 1;
-    video.play().catch(err => console.log('Video play error:', err));
-    
     // Démarrer les vibrations sur mobile 
     startVideoVibration();
     
@@ -384,9 +400,8 @@ function startFacebookVideo() {
         playSound('boss');
     }
     
-    // Quand la vidéo se termine -> fermeture automatique
-    video.onended = () => {
-        console.log('Vidéo terminée, fermeture auto...');
+    // Riposte animée (remplace l'ancienne vidéo) -> fermeture automatique
+    runAttackRiposte(progressBar, (id) => { facebookAttackInterval = id; }, () => {
         // Arrêter les vibrations
         stopVideoVibration();
         // Donner le bonus avant de fermer
@@ -408,7 +423,7 @@ function startFacebookVideo() {
         setTimeout(() => {
             closeFacebookAttack();
         }, 500);
-    };
+    });
 }
 
 function finishFacebookAttack() {
@@ -717,7 +732,6 @@ function triggerOpenaiAttack() {
 function startOpenaiVideo() {
     const alertScreen = document.getElementById('openai-alert-screen');
     const videoScreen = document.getElementById('openai-video-screen');
-    const video = document.getElementById('openai-attack-video');
     const progressBar = document.getElementById('openai-attack-progress-bar');
     const closeBtn = document.getElementById('openai-attack-close-btn');
     const warningText = document.querySelector('#openai-video-screen .attack-warning');
@@ -729,11 +743,6 @@ function startOpenaiVideo() {
     closeBtn.classList.add('hidden');
     warningText.textContent = 'RIPOSTE EN COURS...';
 
-    video.currentTime = 0;
-    video.muted = false;
-    video.volume = 1;
-    video.play().catch(err => console.log('OpenAI video play error:', err));
-
     // Réutiliser la vibration globale si disponible
     startVideoVibration();
 
@@ -741,7 +750,7 @@ function startOpenaiVideo() {
         playSound('boss');
     }
 
-    video.onended = () => {
+    runAttackRiposte(progressBar, (id) => { openaiAttackInterval = id; }, () => {
         stopVideoVibration();
         if (!openaiBonusGiven) {
             openaiBonusGiven = true;
@@ -756,7 +765,7 @@ function startOpenaiVideo() {
         setTimeout(() => {
             closeOpenaiAttack();
         }, 500);
-    };
+    });
 }
 
 function finishOpenaiAttack() {

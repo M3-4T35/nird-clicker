@@ -270,6 +270,41 @@
     background: #000;
 }
 
+.attack-riposte-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 220px;
+    padding: 32px 20px;
+    color: #8fe3a1;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    text-align: center;
+}
+
+.attack-riposte-shield {
+    display: inline-flex;
+    width: 72px;
+    height: 72px;
+    animation: riposte-pulse 1s ease-in-out infinite;
+}
+
+.attack-riposte-shield svg {
+    width: 100%;
+    height: 100%;
+}
+
+@keyframes riposte-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.85; }
+    50% { transform: scale(1.12); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .attack-riposte-shield { animation: none; }
+}
+
 .video-glitch-effect {
     position: absolute;
     inset: 0;
