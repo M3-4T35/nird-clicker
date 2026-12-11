@@ -369,7 +369,7 @@ async function openLeaderboard() {
             <button class="modal-close" aria-label="Fermer" onclick="this.closest('.modal-overlay').remove()">${icon('x')}</button>
             
             <div class="leaderboard-submit">
-                <input type="text" id="leaderboard-pseudo" placeholder="Ton pseudo..." maxlength="50" 
+                <input type="text" id="leaderboard-pseudo" placeholder="Ton pseudo (3-16 : lettres, chiffres, _ -)" maxlength="16" pattern="[A-Za-z0-9_-]{3,16}" 
                     value="${localStorage.getItem('nirdClicker_pseudo') || ''}">
                 <button onclick="submitToLeaderboard()">Soumettre mon score</button>
             </div>

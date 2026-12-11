@@ -12,3 +12,6 @@ dist/
 # Logs
 *.log
 npm-debug.log*
+
+# Liste de mots interdits (privée)
+banned-words.json

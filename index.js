@@ -1,7 +1,11 @@
 // Chargement des modules
 require("dotenv").config();
 const express = require("express");
+const { validatePseudo } = require("./pseudoFilter");
 const app = express();
+
+// Derrière le reverse-proxy Apache : req.ip = IP réelle du client
+app.set("trust proxy", "loopback");
 
 // Middleware pour parser le JSON
 app.use(express.json());
@@ -99,21 +103,45 @@ app.get("/api/leaderboard", checkLeaderboard, async (req, res) => {
   }
 });
 
+// Limite simple des soumissions : 10 par minute et par IP
+const submitHits = new Map();
+function limitSubmissions(req, res, next) {
+  const now = Date.now();
+  const hits = (submitHits.get(req.ip) || []).filter((t) => now - t < 60000);
+  if (hits.length >= 10) {
+    return res.status(429).json({ success: false, error: "Trop de soumissions, réessaie dans une minute" });
+  }
+  hits.push(now);
+  submitHits.set(req.ip, hits);
+  next();
+}
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, hits] of submitHits) {
+    if (hits.every((t) => now - t >= 60000)) submitHits.delete(ip);
+  }
+}, 60000).unref();
+
+const isCount = (v) => v === undefined || (Number.isSafeInteger(v) && v >= 0);
+
 // POST /api/leaderboard - Soumettre un score
-app.post("/api/leaderboard", checkLeaderboard, async (req, res) => {
+app.post("/api/leaderboard", limitSubmissions, checkLeaderboard, async (req, res) => {
   try {
     const { pseudo, score, totalClicks, prestigeLevel, bossDefeated, playTime } = req.body;
 
-    // Validation
-    if (!pseudo || pseudo.length < 2 || pseudo.length > 50) {
-      return res.status(400).json({ success: false, error: "Pseudo invalide (2-50 caractères)" });
+    // Validation (filtre restrictif, voir pseudoFilter.js)
+    const check = validatePseudo(pseudo);
+    if (!check.ok) {
+      return res.status(400).json({ success: false, error: check.error });
     }
-    if (typeof score !== "number" || score < 0) {
+    if (!Number.isSafeInteger(score) || score < 0) {
       return res.status(400).json({ success: false, error: "Score invalide" });
     }
+    if (![totalClicks, prestigeLevel, bossDefeated, playTime].every(isCount)) {
+      return res.status(400).json({ success: false, error: "Statistiques invalides" });
+    }
 
-    // Nettoyer le pseudo
-    const cleanPseudo = pseudo.replace(/[<>\"']/g, "").trim();
+    const cleanPseudo = check.pseudo;
 
     // Vérifier si le joueur existe déjà
     const [existing] = await pool.execute(

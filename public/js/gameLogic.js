@@ -1217,8 +1217,8 @@ async function fetchLeaderboard() {
  * @param pseudo
  */
 async function submitScore(pseudo) {
-    if (!pseudo || pseudo.length < 2) {
-        showNotification('Pseudo trop court (min 2 caractères)', 'error');
+    if (!pseudo || !/^[A-Za-z0-9_-]{3,16}$/.test(pseudo)) {
+        showNotification('Pseudo : 3 à 16 caractères (lettres sans accent, chiffres, _ ou -)', 'error');
         return false;
     }
     
