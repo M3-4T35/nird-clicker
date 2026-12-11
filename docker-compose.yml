@@ -1,0 +1,42 @@
+# NIRD Clicker — self-host (nird.mehmetates.fr)
+# Secrets dans .env (voir docker.env.example). Lancement : docker compose up -d --build
+services:
+  app:
+    build: .
+    container_name: nird-clicker
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      LEADERBOARD_ENABLED: "true"
+      DB_URL: mysql://nird:${DB_PASSWORD}@db:3306/nird_clicker
+    volumes:
+      # Liste privée de mots interdits (ignorée par git, à copier à la main)
+      - ./banned-words.json:/app/banned-words.json:ro
+    ports:
+      - "127.0.0.1:3010:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+
+  db:
+    image: mariadb:11
+    container_name: nird-clicker-db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: nird_clicker
+      MARIADB_USER: nird
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - nird-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  nird-db:
