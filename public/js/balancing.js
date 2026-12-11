@@ -1107,8 +1107,6 @@ const SKINS = [
     { id: 'angel', name: 'Ange Simulé', icon: 'halo', tint: '#fff3c4', cost: 5e15, unlockAtUpgrade: 'simulation-divine', description: 'Débloqué avec Simulation Divine' },
     { id: 'kernel', name: 'Kernel Cosmique', icon: 'terminal', tint: '#8fe3a1', cost: 2e16, unlockAtUpgrade: 'kernel-cosmique', description: 'Débloqué avec Kernel Cosmique' },
     { id: 'root', name: 'Root Final', icon: 'key', tint: '#ffcf5c', cost: 1e17, unlockAtUpgrade: 'root-final', description: 'Débloqué avec Root Final' },
-    // === SECRET ===
-    { id: 'star-of-david', name: '???', icon: 'help', tint: '#9ec5ff', cost: 1e20, hidden: true, image: 'images/Star_of_David.png', unlockedName: 'Étoile Secrète' }
 ];
 
 // ============================================

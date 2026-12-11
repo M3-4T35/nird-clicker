@@ -65,12 +65,6 @@ function playSound(type) {
     if (typeof gameState !== 'undefined' && !gameState.soundEnabled) return;
     if (!audioContext) return;
     
-    // Son spécial pour le skin Star of David
-    if (type === 'click' && typeof gameState !== 'undefined' && gameState.currentSkin === 'star-of-david') {
-        playAudioFile('assets/Goy.mp3');
-        return;
-    }
-    
     // Reprendre le contexte si suspendu
     resumeAudio();
     
