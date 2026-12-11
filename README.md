@@ -72,11 +72,14 @@ window.DEBUG.resetGame()     // Reset total
 
 ```
 ├── index.js              # Serveur Express + API leaderboard
-├── init_database.sql     # Script d'initialisation MySQL
+├── pseudoFilter.js       # Filtre des pseudos du leaderboard
+├── banned-words.example.json # Format de la liste de mots interdits
+├── init_database.sql     # Script d'initialisation MySQL (hors Docker)
 ├── .env                  # Configuration locale (ignoré par git)
 ├── .env.example          # Template de configuration
-├── .env.production       # Configuration serveur
-├── deploy_script.sh      # Script de déploiement
+├── Dockerfile            # Image de l'application
+├── docker-compose.yml    # App + MariaDB (self-host)
+├── docker.env.example    # Secrets du déploiement Docker
 └── public/
     ├── index.html        # Page principale
     ├── styles/style.css  # Styles + thèmes
@@ -89,12 +92,35 @@ window.DEBUG.resetGame()     // Reset total
         └── events.js     # Événements spéciaux
 ```
 
-## 🚀 Déploiement
+## 🚀 Déploiement (Docker)
 
-Le script `deploy_script.sh` est exécuté automatiquement lors du push sur GitLab :
-- Configure l'environnement de production
-- Installe les dépendances
-- Redémarre le serveur pm2
+Le jeu tourne avec Docker Compose : l'application Node et une base MariaDB
+pour le leaderboard. Seul le port local `127.0.0.1:3010` est exposé ; un
+reverse-proxy (Apache, nginx…) sert le site en HTTPS.
+
+```bash
+cp docker.env.example .env                  # puis mettre des mots de passe forts
+cp banned-words.example.json banned-words.json   # puis remplir la liste
+chmod 600 .env
+docker compose up -d --build
+```
+
+- `.env` contient `DB_PASSWORD` et `DB_ROOT_PASSWORD` (générer avec `openssl rand -hex 24`).
+- `banned-words.json` est privé (ignoré par git) et monté dans le conteneur.
+  Sans lui, seul le format des pseudos est vérifié. Après modification :
+  `docker restart nird-clicker`.
+- Mise à jour : récupérer le code puis relancer `docker compose up -d --build`.
+
+Exemple de reverse-proxy Apache (HTTPS ensuite avec `certbot --apache`) :
+
+```apache
+<VirtualHost *:80>
+    ServerName nird.example.fr
+    ProxyPreserveHost On
+    ProxyPass / http://127.0.0.1:3010/
+    ProxyPassReverse / http://127.0.0.1:3010/
+</VirtualHost>
+```
 
 ## 📜 Licence
 

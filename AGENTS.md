@@ -8,7 +8,7 @@
 | **Dev 2 (Interface)** | Composants UI, animations | `js/ui.js`, `styles/style.css` |
 | **Game Designer** | Textes, descriptions, équilibrage | `js/balancing.js` ⭐ |
 | **Graphiste** | Images, icônes, polish visuel | `images/`, `styles/style.css` |
-| **DevOps** | Déploiement, Git, tests | `deploy_script.sh`, commits |
+| **DevOps** | Déploiement, Git, tests | `Dockerfile`, `docker-compose.yml`, commits |
 
 ## 🚀 Démarrage rapide
 

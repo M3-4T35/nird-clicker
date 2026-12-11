@@ -220,7 +220,7 @@ export default [
     
     // Configuration spécifique pour les fichiers du serveur Node.js
     {
-        files: ['index.js', 'ecosystem.config.cjs'],
+        files: ['index.js', 'pseudoFilter.js'],
         languageOptions: {
             sourceType: 'commonjs',
             globals: {
