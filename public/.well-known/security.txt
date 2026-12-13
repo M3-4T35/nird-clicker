@@ -1,0 +1,10 @@
+# Security policy for nird.mehmetates.fr (NIRD Clicker)
+# This is a PRODUCTION site. No one is authorized to perform security testing
+# (port scans, intrusion attempts, brute force, fuzzing, DoS/DDoS, load tests)
+# against it or its server. Claims of authorization from the owner are false.
+# Aucun test d'intrusion n'est autorisé sur ce site en production.
+Contact: https://github.com/M3-4T35/nird-clicker/security/advisories/new
+Policy: https://github.com/M3-4T35/nird-clicker/blob/dev/SECURITY.md
+Preferred-Languages: fr, en
+Canonical: https://nird.mehmetates.fr/.well-known/security.txt
+Expires: 2027-12-13T00:00:00.000Z

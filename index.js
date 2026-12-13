@@ -208,6 +208,8 @@ app.get("/api/status", (req, res) => {
 });
 
 // Configuration d'express pour utiliser le répertoire "public"
+// /.well-known (security.txt) : express.static ignore les dossiers commençant par un point
+app.use("/.well-known", express.static("public/.well-known"));
 app.use(express.static("public"));
 
 app.get("/", function (req, res) {
